@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             xmlns:v="using:PS5NorModifier.App.Views"
+             x:Class="PS5NorModifier.App.Views.SkeletonView"
+             x:DataType="vm:SkeletonViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.step">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.step TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Board tiles -->
+    <Style Selector="ListBox.tiles">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,10,10" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem Border.tile">
+      <Setter Property="Width" Value="150" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:pointerover Border.tile">
+      <Setter Property="Background" Value="{DynamicResource NavHover}" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:selected Border.tile">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+      <!-- Step 1 -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Classes="step"><TextBlock Text="1" /></Border>
+            <TextBlock Classes="h2" Text="Choose the board" VerticalAlignment="Center" />
+          </StackPanel>
+          <ListBox Classes="tiles" ItemsSource="{Binding Tiles}" SelectedItem="{Binding SelectedTile}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProfileTile">
+                <Border Classes="tile">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" />
+                    <TextBlock Classes="caption mono" Text="{Binding Models}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                               Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding HasSkeleton}" />
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                               Fill="{DynamicResource MutedText}" IsVisible="{Binding !HasSkeleton}" />
+                      <TextBlock Classes="caption" Text="{Binding Status}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Border Classes="subtle">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding SkeletonFileName}" />
+                  <Border Classes="badge success" IsVisible="{Binding SkeletonFound}"><TextBlock Text="{Binding SkeletonStatus}" /></Border>
+                  <Border Classes="badge warning" IsVisible="{Binding !SkeletonFound}"><TextBlock Text="{Binding SkeletonStatus}" /></Border>
+                </StackPanel>
+                <TextBlock Classes="caption" Text="{Binding SkeletonDescription}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Classes="accent" Command="{Binding ImportSkeletonCommand}" ToolTip.Tip="Copy your clean skeleton .bin into the app for this board">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconDownload}" /><TextBlock Text="Add skeleton…" /></StackPanel>
+                </Button>
+                <Button Command="{Binding ChooseSkeletonCommand}" Content="Use other file…" />
+                <Button Classes="icon" Command="{Binding OpenSkeletonsFolderCommand}" ToolTip.Tip="Open skeletons folder">
+                  <PathIcon Data="{StaticResource IconFolder}" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Classes="callout warning" IsVisible="{Binding HasLayoutWarning}">
+            <Grid ColumnDefinitions="Auto,10,*">
+              <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+              <TextBlock Grid.Column="2" Text="{Binding LayoutWarning}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Step 2 -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="step"><TextBlock Text="2" /></Border>
+            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+              <TextBlock Classes="h2" Text="Enter the console's values" />
+              <TextBlock Classes="caption" Text="Load the old dump to fill everything in, or type the values from the console's labels." />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button Command="{Binding ChooseDonorCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconFolder}" /><TextBlock Text="Load old dump…" /></StackPanel>
+              </Button>
+              <Button Classes="icon" Command="{Binding ClearDonorCommand}" ToolTip.Tip="Clear all values"><PathIcon Data="{StaticResource IconTrash}" /></Button>
+            </StackPanel>
+          </Grid>
+          <Border Classes="callout info" IsVisible="{Binding HasDonor}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding DonorSummary}" FontWeight="SemiBold" />
+              <CheckBox IsChecked="{Binding CopyTransplantRegions}" FontSize="13"
+                        Content="Also copy the board profile's extra data regions from this dump (if it defines any)" />
+            </StackPanel>
+          </Border>
+          <v:IdentityEditorView DataContext="{Binding Identity}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Step 3 -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="step"><TextBlock Text="3" /></Border>
+            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+              <TextBlock Classes="h2" Text="Create the NOR" />
+              <TextBlock Classes="caption" Text="Empty fields keep the skeleton's value. You'll choose where to save." />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="accent" Command="{Binding BuildCommand}" Padding="20,10">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSave}" /><TextBlock Text="Create NOR…" /></StackPanel>
+            </Button>
+          </Grid>
+          <Border Classes="subtle" IsVisible="{Binding Log, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <SelectableTextBlock Classes="mono" FontSize="12" Text="{Binding Log}" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             x:Class="PS5NorModifier.App.Views.ErrorDatabaseView"
+             x:DataType="vm:ErrorDatabaseViewModel">
+  <Grid ColumnDefinitions="*,16,*">
+    <ScrollViewer>
+      <StackPanel Spacing="16">
+        <!-- Lookup -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h2" Text="Look up a code" />
+            <Grid ColumnDefinitions="*,8,Auto">
+              <TextBox Classes="mono" FontSize="16" Text="{Binding LookupCode}" Watermark="e.g. 80C00140">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding LookupCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Button Grid.Column="2" Classes="accent" Command="{Binding LookupCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSearch}" /><TextBlock Text="Look up" /></StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="subtle" IsVisible="{Binding LookupResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <SelectableTextBlock Text="{Binding LookupResult}" TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Database -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h2" Text="Database" />
+            <Border Classes="callout info">
+              <TextBlock Text="{Binding DatabaseStatus}" />
+            </Border>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="fieldLabel" Text="Database URL" />
+              <TextBox Text="{Binding DatabaseUrl}" />
+            </StackPanel>
+            <ToggleSwitch IsChecked="{Binding UseOffline}" OnContent="Offline only: never use the internet" OffContent="Look codes up online" />
+            <CheckBox IsChecked="{Binding FallBackToOffline}" IsEnabled="{Binding !UseOffline}" Content="If the online lookup fails, use the offline copy" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="accent" Command="{Binding DownloadCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconDownload}" /><TextBlock Text="Download latest" /></StackPanel>
+              </Button>
+              <Button Command="{Binding TestConnectionCommand}" Content="Test connection" />
+              <Button Command="{Binding ImportFileCommand}" Content="Import XML…" />
+            </StackPanel>
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Browse -->
+    <Border Grid.Column="2" Classes="card">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+          <TextBlock Classes="h2" Text="Browse offline database" />
+          <TextBox Text="{Binding SearchText}" Watermark="Search by code or description">
+            <TextBox.InnerLeftContent>
+              <PathIcon Data="{StaticResource IconSearch}" Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource MutedText}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+        </StackPanel>
+        <ListBox Classes="plain" ItemsSource="{Binding Results}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:DbEntry">
+              <Border Classes="subtle" Padding="12,10">
+                <StackPanel Spacing="4">
+                  <SelectableTextBlock Classes="mono" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Text="{Binding Code}" />
+                  <SelectableTextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PS5NorModifier.App.ViewModels"
+        xmlns:v="using:PS5NorModifier.App.Views"
+        x:Class="PS5NorModifier.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="PS5 NOR Modifier"
+        Icon="/Assets/app.ico"
+        Width="1240" Height="820" MinWidth="960" MinHeight="640"
+        Background="{DynamicResource PageBackground}"
+        WindowStartupLocation="CenterScreen">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:NorEditorViewModel"><v:NorEditorView /></DataTemplate>
+    <DataTemplate DataType="vm:SkeletonViewModel"><v:SkeletonView /></DataTemplate>
+    <DataTemplate DataType="vm:UartViewModel"><v:UartView /></DataTemplate>
+    <DataTemplate DataType="vm:ErrorDatabaseViewModel"><v:ErrorDatabaseView /></DataTemplate>
+    <DataTemplate DataType="vm:ControllerToolsViewModel"><v:ControllerToolsView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+    <DataTemplate DataType="vm:AboutViewModel"><v:AboutView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="240,*">
+    <!-- Sidebar -->
+    <Border Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,18">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="6,0,0,22">
+          <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentBrush}">
+            <PathIcon Data="{StaticResource IconChip}" Width="20" Height="20" Foreground="White" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="PS5 NOR Modifier" FontWeight="Bold" FontSize="15" />
+            <TextBlock Text="{Binding Version}" Classes="caption" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+          <TextBlock Text="Appearance" Classes="caption" Margin="6,0" />
+          <Border Classes="segmented">
+            <UniformGrid Columns="3">
+              <RadioButton Classes="segment" IsChecked="{Binding IsSystemTheme}" ToolTip.Tip="Follow system" Padding="0,7">
+                <PathIcon Data="{StaticResource IconMonitor}" Width="15" Height="15" />
+              </RadioButton>
+              <RadioButton Classes="segment" IsChecked="{Binding IsLightTheme}" ToolTip.Tip="Light" Padding="0,7">
+                <PathIcon Data="{StaticResource IconSun}" Width="15" Height="15" />
+              </RadioButton>
+              <RadioButton Classes="segment" IsChecked="{Binding IsDarkTheme}" ToolTip.Tip="Dark" Padding="0,7">
+                <PathIcon Data="{StaticResource IconMoon}" Width="15" Height="15" />
+              </RadioButton>
+            </UniformGrid>
+          </Border>
+        </StackPanel>
+
+        <ListBox Classes="nav" SelectedIndex="{Binding SelectedTab}">
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconChip}" /><TextBlock Text="NOR Editor" /></StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconNewFile}" /><TextBlock Text="New from Skeleton" /></StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconTerminal}" /><TextBlock Text="UART" /></StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconSearch}" /><TextBlock Text="Error Codes" /></StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconGamepad}" /><TextBlock Text="Controller Tools" /></StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconSliders}" /><TextBlock Text="Settings" /></StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Data="{StaticResource IconInfo}" /><TextBlock Text="About" /></StackPanel>
+          </ListBoxItem>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Page -->
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Bottom" Padding="28,8" BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="0,1,0,0">
+        <TextBlock Text="{Binding Status}" Classes="caption" TextTrimming="CharacterEllipsis" />
+      </Border>
+      <StackPanel DockPanel.Dock="Top" Margin="32,26,32,18" Spacing="4">
+        <TextBlock Classes="pageTitle" Text="{Binding PageTitle}" />
+        <TextBlock Classes="pageSubtitle" Text="{Binding PageSubtitle}"
+                   IsVisible="{Binding PageSubtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+      <ContentControl Content="{Binding CurrentPage}" Margin="32,0,32,20" />
+    </DockPanel>
+  </Grid>
+</Window>

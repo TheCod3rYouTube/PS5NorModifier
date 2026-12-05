@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             xmlns:svc="using:PS5NorModifier.App.Services"
+             x:Class="PS5NorModifier.App.Views.ControllerToolsView"
+             x:DataType="vm:ControllerToolsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Border Width="56" Height="56" CornerRadius="14" Background="{DynamicResource AccentBrush}">
+              <PathIcon Data="{StaticResource IconGamepad}" Width="30" Height="30" Foreground="White" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="DualShock Tools" FontSize="22" FontWeight="Bold" />
+              <TextBlock Classes="muted" Text="dualshock-tools.github.io" />
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Calibrate and test DualShock 4, DualSense and DualSense Edge controllers: stick centre and range calibration, input testing and battery status. It runs in your browser and talks to the controller over USB." />
+
+          <StackPanel Spacing="8" IsVisible="{Binding HasBrowsers}">
+            <TextBlock Classes="fieldLabel" Text="Open in" />
+            <ItemsControl ItemsSource="{Binding Browsers}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:InstalledBrowser">
+                  <Button Classes="accent" Margin="0,0,8,8" Content="{Binding Name}"
+                          Command="{Binding $parent[ItemsControl].((vm:ControllerToolsViewModel)DataContext).OpenInCommand}"
+                          CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <WrapPanel>
+            <WrapPanel.Styles><Style Selector="Button"><Setter Property="Margin" Value="0,0,8,8" /></Style></WrapPanel.Styles>
+            <Button Classes.accent="{Binding NoBrowsers}" Command="{Binding OpenDefaultCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSend}" /><TextBlock Text="Open in default browser" /></StackPanel>
+            </Button>
+            <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Look for installed browsers again">
+              <PathIcon Data="{StaticResource IconRefresh}" />
+            </Button>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="callout info">
+        <Grid ColumnDefinitions="Auto,10,*">
+          <PathIcon Data="{StaticResource IconInfo}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+          <TextBlock Grid.Column="2" TextWrapping="Wrap"
+                     Text="It needs a browser with WebHID: Chrome, Edge, Brave or Opera. Firefox and Safari can't talk to controllers. Connect the controller with a USB cable, then click Connect on the site." />
+        </Grid>
+      </Border>
+
+      <Border Classes="callout warning" IsVisible="{Binding NoBrowsers}">
+        <Grid ColumnDefinitions="Auto,10,*">
+          <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+          <TextBlock Grid.Column="2" TextWrapping="Wrap"
+                     Text="No Chrome, Edge or Brave was found. If your default browser is Firefox or Safari, install one of those (on Linux, the .deb or .rpm, not the Snap or Flatpak) and click the refresh button." />
+        </Grid>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsLinux}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="Linux: allow access to controllers" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="If the site says &quot;Failed to open the device&quot;, your browser isn't allowed to open the controller. Run this once in a terminal, then unplug and reconnect the controller:" />
+          <Border Classes="subtle" Padding="12,10">
+            <SelectableTextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Text="{Binding UdevCommandText}" />
+          </Border>
+          <Button HorizontalAlignment="Left" Command="{Binding CopyUdevCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconCopy}" /><TextBlock Text="Copy command" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Classes="caption" VerticalAlignment="Center" Text="DualShock Tools is a separate open-source project (MIT licence) by the_al." />
+        <Button Classes="icon" Padding="4,0" Command="{Binding OpenSourceCommand}" Content="Source code" FontSize="12" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

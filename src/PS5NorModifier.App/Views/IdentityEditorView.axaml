@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             xmlns:nor="using:PS5NorModifier.Core.Nor"
+             x:Class="PS5NorModifier.App.Views.IdentityEditorView"
+             x:DataType="vm:IdentityEditorViewModel">
+  <UserControl.Resources>
+    <!-- One text field: label, box, then either the error, the old value, or help text. -->
+    <DataTemplate x:Key="FieldTemplate" x:DataType="vm:TextFieldViewModel">
+      <StackPanel Spacing="2" Margin="0,0,0,14">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Classes="caption" Text="{Binding LengthText}" />
+          <TextBlock Classes="fieldLabel" Text="{Binding Label}" />
+        </DockPanel>
+        <TextBox Classes="mono" Text="{Binding Value}" Watermark="{Binding Placeholder}" MaxLength="{Binding MaxLength}"
+                 Classes.changed="{Binding IsChanged}" />
+        <TextBlock Classes="caption" Foreground="{DynamicResource DangerBrush}" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+        <TextBlock Classes="caption mono" Foreground="{DynamicResource WarningBrush}" Text="{Binding OriginalText}" IsVisible="{Binding IsChanged}" />
+        <TextBlock Classes="caption" Text="{Binding Help}" IsVisible="{Binding ShowHelp}" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBox.changed">
+      <Setter Property="Background" Value="{DynamicResource ChangedSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel>
+    <!-- Edition + region -->
+    <Grid ColumnDefinitions="*,16,*" Margin="0,0,0,14">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="fieldLabel" Text="Edition" />
+        <Border Classes="segmented">
+          <UniformGrid Columns="2">
+            <RadioButton Classes="segment" IsChecked="{Binding IsDisc}" Content="Disc" />
+            <RadioButton Classes="segment" IsChecked="{Binding IsDigital}" Content="Digital" />
+          </UniformGrid>
+        </Border>
+        <TextBlock Classes="caption" Foreground="{DynamicResource WarningBrush}" Text="{Binding EditionOriginalText}" IsVisible="{Binding EditionChanged}" />
+        <TextBlock Classes="caption" Text="{Binding EditionHelp}" TextWrapping="Wrap" IsVisible="{Binding !IsOriginal}" />
+        <CheckBox IsVisible="{Binding IsOriginal}" IsChecked="{Binding ChangeModelLetter}" FontSize="12" MinHeight="24"
+                  Content="Also change the model letter (A/B)"
+                  ToolTip.Tip="Turn off to change only the flag, e.g. to update a console with a broken disc drive." />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="2">
+        <TextBlock Classes="fieldLabel" Text="Region" />
+        <Border Classes="subtle" Padding="10,8" IsVisible="{Binding !UsesRegion}">
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     Text="Not used on Pro consoles. The region digits in the model are kept as they are." />
+        </Border>
+        <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding UsesRegion}" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" PlaceholderText="Set by the model number">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="nor:Region">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Classes="mono" Text="{Binding Code}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Name}" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Classes="caption" Foreground="{DynamicResource WarningBrush}" Text="Changed" IsVisible="{Binding RegionChanged}" />
+      </StackPanel>
+    </Grid>
+
+    <Border Classes="callout info" Margin="0,0,0,14" IsVisible="{Binding DiscDriveNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <Grid ColumnDefinitions="Auto,10,*">
+        <PathIcon Data="{StaticResource IconInfo}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+        <TextBlock Grid.Column="2" Text="{Binding DiscDriveNote}" FontSize="12" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <ContentControl Content="{Binding Model}" ContentTemplate="{StaticResource FieldTemplate}" />
+    <Border Classes="callout warning" Margin="0,-6,0,14" IsVisible="{Binding ModelWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding ModelWarning}" FontSize="12" />
+    </Border>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <ContentControl Grid.Column="0" Content="{Binding ConsoleSerial}" ContentTemplate="{StaticResource FieldTemplate}" />
+      <ContentControl Grid.Column="2" Content="{Binding MotherboardSerial}" ContentTemplate="{StaticResource FieldTemplate}" />
+    </Grid>
+    <Grid ColumnDefinitions="*,16,*">
+      <ContentControl Grid.Column="0" Content="{Binding WifiMac}" ContentTemplate="{StaticResource FieldTemplate}" />
+      <ContentControl Grid.Column="2" Content="{Binding LanMac}" ContentTemplate="{StaticResource FieldTemplate}" />
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             x:Class="PS5NorModifier.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="h2" Text="Appearance" />
+          <Border Classes="segmented" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="segment" IsChecked="{Binding IsSystemTheme}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconMonitor}" Width="14" Height="14" /><TextBlock Text="System" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="segment" IsChecked="{Binding IsLightTheme}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSun}" Width="14" Height="14" /><TextBlock Text="Light" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="segment" IsChecked="{Binding IsDarkTheme}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconMoon}" Width="14" Height="14" /><TextBlock Text="Dark" /></StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="h2" Text="UART" />
+          <Grid ColumnDefinitions="*,16,160" RowDefinitions="Auto,12,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Error log slots to read" FontWeight="SemiBold" />
+              <TextBlock Classes="caption" Text="Reads errlog 0 up to this number. The original tool read 0–10." />
+            </StackPanel>
+            <NumericUpDown Grid.Column="2" Minimum="0" Maximum="255" Value="{Binding ErrorLogSlots}" FormatString="0" />
+            <StackPanel Grid.Row="2" VerticalAlignment="Center">
+              <TextBlock Text="Reply timeout (ms)" FontWeight="SemiBold" />
+              <TextBlock Classes="caption" Text="How long to wait for the console to answer a command." />
+            </StackPanel>
+            <NumericUpDown Grid.Row="2" Grid.Column="2" Minimum="200" Maximum="30000" Increment="100" Value="{Binding UartTimeoutMs}" FormatString="0" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="h2" Text="Data folder" />
+          <TextBlock Classes="muted" FontSize="13"
+                     Text="Holds your settings, the offline error database, the skeletons folder, and optional layouts.json / skeletons.json to add or correct board offsets (see the *.example.json files)." />
+          <Border Classes="subtle"><SelectableTextBlock Classes="mono" FontSize="12" Text="{Binding DataFolder}" TextWrapping="Wrap" /></Border>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Command="{Binding OpenDataFolderCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconFolder}" /><TextBlock Text="Open folder" /></StackPanel>
+            </Button>
+            <Button Command="{Binding ReloadProfilesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconRefresh}" /><TextBlock Text="Reload board profiles" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

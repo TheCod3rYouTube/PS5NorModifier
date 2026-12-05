@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             xmlns:v="using:PS5NorModifier.App.Views"
+             xmlns:nor="using:PS5NorModifier.Core.Nor"
+             x:Class="PS5NorModifier.App.Views.NorEditorView"
+             x:DataType="vm:NorEditorViewModel">
+  <Panel>
+    <!-- Empty state -->
+    <Border Classes="card" IsVisible="{Binding !HasFile}" Padding="0" VerticalAlignment="Stretch">
+      <Panel>
+        <Rectangle Margin="16" RadiusX="12" RadiusY="12" StrokeThickness="2" StrokeDashArray="4,3" Stroke="{DynamicResource CardBorder}" />
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" Margin="40">
+          <Border Width="72" Height="72" CornerRadius="36" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconChip}" Width="34" Height="34" Foreground="{DynamicResource AccentBrush}" />
+          </Border>
+          <TextBlock Text="Open a PS5 NOR dump" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" TextAlignment="Center" MaxWidth="440"
+                     Text="Drag a .bin file onto this window, or choose one. The file is checked first: a PS5 NOR is 2 MB and starts with SONY COMPUTER ENTERTAINMENT INC." />
+          <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding OpenCommand}" Padding="20,10">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconFolder}" /><TextBlock Text="Choose .bin file…" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Panel>
+    </Border>
+
+    <!-- Loaded -->
+    <ScrollViewer IsVisible="{Binding HasFile}">
+      <StackPanel Spacing="16">
+        <!-- File bar -->
+        <Border Classes="card" Padding="16">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource IconChip}" Width="22" Height="22" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center" Spacing="3">
+              <WrapPanel>
+                <WrapPanel.Styles><Style Selector="WrapPanel > :is(Control)"><Setter Property="Margin" Value="0,2,10,2" /></Style></WrapPanel.Styles>
+                <TextBlock Text="{Binding FileName}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" ToolTip.Tip="{Binding FileName}" />
+                <Border Classes="badge success" IsVisible="{Binding IsValid}">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><PathIcon Data="{StaticResource IconCheck}" /><TextBlock Text="{Binding ValidityText}" /></StackPanel>
+                </Border>
+                <Border Classes="badge danger" IsVisible="{Binding !IsValid}">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><PathIcon Data="{StaticResource IconError}" /><TextBlock Text="{Binding ValidityText}" /></StackPanel>
+                </Border>
+                <Border Classes="badge accent">
+                  <TextBlock Text="{Binding FamilyText}" />
+                </Border>
+              </WrapPanel>
+              <TextBlock Classes="caption" Text="{Binding FolderName}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Command="{Binding CopyInfoCommand}" ToolTip.Tip="Copy details">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconCopy}" /><TextBlock Text="Copy" /></StackPanel>
+              </Button>
+              <Button Command="{Binding OpenCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconFolder}" /><TextBlock Text="Open…" /></StackPanel>
+              </Button>
+              <Button Classes="icon" Command="{Binding CloseCommand}" ToolTip.Tip="Close file">
+                <PathIcon Data="{StaticResource IconClose}" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border Classes="callout warning" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="Auto,10,*">
+                  <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+                  <TextBlock Grid.Column="2" Text="{Binding}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid ColumnDefinitions="3*,16,2*">
+          <!-- Values -->
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Classes="h2" Text="Console identity" Margin="0,0,0,4" />
+              <TextBlock Classes="muted" FontSize="13" Margin="0,0,0,18"
+                         Text="Edit any value. Changed fields are highlighted, and nothing is written until you save." />
+              <v:IdentityEditorView DataContext="{Binding Identity}" />
+            </StackPanel>
+          </Border>
+
+          <StackPanel Grid.Column="2" Spacing="16">
+            <!-- Changes -->
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Classes="badge warning" IsVisible="{Binding Identity.HasChanges}">
+                    <TextBlock Text="{Binding Identity.Changes.Count, StringFormat='{}{0} pending', Mode=OneWay}" />
+                  </Border>
+                  <TextBlock Classes="h2" Text="Changes" />
+                </DockPanel>
+                <TextBlock Classes="muted" FontSize="13" Text="No changes yet." IsVisible="{Binding !Identity.HasChanges}" />
+                <ItemsControl ItemsSource="{Binding Identity.Changes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Classes="subtle" Margin="0,0,0,6" Padding="10,8">
+                        <TextBlock Classes="mono" FontSize="12" Text="{Binding}" TextWrapping="Wrap" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="*,8,2*">
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding RevertCommand}" IsEnabled="{Binding Identity.HasChanges}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconUndo}" /><TextBlock Text="Revert" /></StackPanel>
+                  </Button>
+                  <Button Grid.Column="2" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SaveCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSave}" /><TextBlock Text="Save as new .bin…" /></StackPanel>
+                  </Button>
+                </Grid>
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="Your original file is kept. The saved copy opens automatically so you can check it before flashing." />
+              </StackPanel>
+            </Border>
+
+            <!-- Details -->
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="File details" />
+                <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                  <Grid.Styles>
+                    <Style Selector="TextBlock"><Setter Property="Margin" Value="0,3" /></Style>
+                  </Grid.Styles>
+                  <TextBlock Classes="caption" Text="Size" />
+                  <TextBlock Grid.Column="2" Text="{Binding Info.FileSize, Mode=OneWay, StringFormat='{}{0:N0} bytes'}" />
+                  <TextBlock Grid.Row="1" Classes="caption" Text="Region" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Info.Region, Mode=OneWay}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="2" Classes="caption" Text="Type flag" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Classes="mono" FontSize="12" Text="{Binding FlagText}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="3" Classes="caption" Text="Header" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Classes="mono" FontSize="11" Text="SONY COMPUTER ENTERTAINMENT INC" TextWrapping="Wrap" />
+                </Grid>
+                <TextBlock Classes="fieldLabel" Text="Board layout" Margin="0,6,0,0" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="nor:NorLayout">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Panel>
+</UserControl>

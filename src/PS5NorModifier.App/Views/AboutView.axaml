@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             x:Class="PS5NorModifier.App.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Border Width="56" Height="56" CornerRadius="14" Background="{DynamicResource AccentBrush}">
+              <PathIcon Data="{StaticResource IconChip}" Width="30" Height="30" Foreground="White" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="PS5 NOR Modifier" FontSize="22" FontWeight="Bold" />
+              <TextBlock Classes="muted" Text="by TheCod3r" />
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Classes="muted" Text="Read, edit and rebuild PlayStation 5 NOR dumps, and diagnose consoles over UART. Runs on Windows, Linux and macOS." />
+          <WrapPanel>
+            <WrapPanel.Styles><Style Selector="Button"><Setter Property="Margin" Value="0,0,8,8" /></Style></WrapPanel.Styles>
+            <Button Classes="accent" Content="Support the project" Command="{Binding OpenCommand}" CommandParameter="https://www.streamelements.com/thecod3r/tip" />
+            <Button Content="GitHub" Command="{Binding OpenCommand}" CommandParameter="https://github.com/TheCod3rYouTube/PS5NorModifier" />
+            <Button Content="uartcodes.com" Command="{Binding OpenCommand}" CommandParameter="https://uartcodes.com" />
+            <Button Content="consolefix.shop" Command="{Binding OpenCommand}" CommandParameter="https://www.consolefix.shop" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Border Classes="callout warning">
+        <Grid ColumnDefinitions="Auto,10,*">
+          <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+          <TextBlock Grid.Column="2" Text="Always keep a backup of the original NOR. Check every modified or newly built NOR before flashing: a wrong NOR can stop a console from booting." />
+        </Grid>
+      </Border>
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="Which NOR fits which console" />
+          <TextBlock TextWrapping="Wrap" Text="• Original NORs (10xx, 11xx, 12xx) work on any original board. A Slim needs a Slim NOR, and a Pro needs a Pro NOR. The app won't mix them." />
+          <TextBlock TextWrapping="Wrap" Text="• Disc edition (10xx–12xx): the disc drive must be the one that matches the serials in the NOR. With a different drive, discs won't load and updates end in a safe mode loop (error SU-101312)." />
+          <TextBlock TextWrapping="Wrap" Text="• Digital edition NOR: the disc drive won't work, even if one is fitted." />
+          <TextBlock TextWrapping="Wrap" Text="• Every NOR needs a console serial and a motherboard serial: without them the console won't power on, not even a beep. On digital, Slim and Pro consoles they don't have to be the console's own, so there's no need to change them, but many people still write the real ones." />
+          <TextBlock TextWrapping="Wrap" Text="• The region code doesn't affect how a console runs. Pro region codes aren't known yet, so the app ignores the region on a Pro." />
+        </StackPanel>
+      </Border>
+      <Border Classes="callout danger">
+        <Grid ColumnDefinitions="Auto,10,*">
+          <PathIcon Data="{StaticResource IconError}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,1,0,0" />
+          <TextBlock Grid.Column="2" TextWrapping="Wrap" Text="Changing serials or MAC addresses will not unban a console. That can't be done through the NOR; if Sony won't lift a ban, the only fix is a board swap." />
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

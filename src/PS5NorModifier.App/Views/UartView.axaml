@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PS5NorModifier.App.ViewModels"
+             x:Class="PS5NorModifier.App.Views.UartView"
+             x:DataType="vm:UartViewModel">
+  <Grid RowDefinitions="Auto,16,*" ColumnDefinitions="*,16,*">
+    <!-- Connection -->
+    <Border Grid.ColumnSpan="3" Classes="card" Padding="16">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <Border CornerRadius="999" Padding="12,6" VerticalAlignment="Center" Background="{DynamicResource SubtleBackground}" Margin="0,0,16,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsConnected}" />
+            <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{DynamicResource MutedText}" IsVisible="{Binding IsDisconnected}" />
+            <TextBlock Text="{Binding ConnectionText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" IsEditable="True" ItemsSource="{Binding Ports}"
+                  Text="{Binding SelectedPort}" IsEnabled="{Binding IsDisconnected}" PlaceholderText="Serial port"
+                  ToolTip.Tip="Pick a port, or type one: COM3, /dev/ttyUSB0, /dev/cu.usbserial-1410" />
+        <Button Grid.Column="2" Classes="icon" Margin="6,0" Command="{Binding RefreshPortsCommand}" IsEnabled="{Binding IsDisconnected}" ToolTip.Tip="Refresh ports">
+          <PathIcon Data="{StaticResource IconRefresh}" />
+        </Button>
+        <ComboBox Grid.Column="3" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" IsEnabled="{Binding IsDisconnected}" ToolTip.Tip="Baud rate (PS5 uses 115200)" Margin="0,0,10,0" />
+        <Panel Grid.Column="4">
+          <Button Classes="accent" Command="{Binding ConnectCommand}" IsVisible="{Binding IsDisconnected}" MinWidth="130" HorizontalContentAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconPlug}" /><TextBlock Text="Connect" /></StackPanel>
+          </Button>
+          <Button Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" MinWidth="130" HorizontalContentAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconClose}" /><TextBlock Text="Disconnect" /></StackPanel>
+          </Button>
+        </Panel>
+      </Grid>
+    </Border>
+
+    <!-- Error log -->
+    <Border Grid.Row="2" Grid.Column="0" Classes="card">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding CopyErrorsCommand}" ToolTip.Tip="Copy codes"><PathIcon Data="{StaticResource IconCopy}" /></Button>
+            <TextBlock Classes="h2" Text="Error log" VerticalAlignment="Center" />
+          </DockPanel>
+          <Grid ColumnDefinitions="*,8,Auto,8,Auto">
+            <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ReadErrorsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconDownload}" /><TextBlock Text="Read error codes" /></StackPanel>
+            </Button>
+            <Button Grid.Column="2" Command="{Binding ClearErrorsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconTrash}" /><TextBlock Text="Clear…" /></StackPanel>
+            </Button>
+            <Button Grid.Column="4" Command="{Binding CancelCommand}" Content="Cancel" />
+          </Grid>
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        </StackPanel>
+        <Panel>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding !Errors.Count}">
+            <PathIcon Data="{StaticResource IconTerminal}" Width="32" Height="32" Foreground="{DynamicResource MutedText}" />
+            <TextBlock Classes="muted" TextAlignment="Center" MaxWidth="280" Text="Connect, then read the error log. Each code is looked up automatically." />
+          </StackPanel>
+          <ListBox Classes="plain" ItemsSource="{Binding Errors}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ErrorRow">
+                <Border Classes="subtle" Padding="14,12">
+                  <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <Border Classes="badge danger" Padding="10,4">
+                        <SelectableTextBlock Classes="mono" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource DangerBrush}" Text="{Binding Code}" />
+                      </Border>
+                      <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding Slot, Mode=OneWay, StringFormat='Slot {0}'}" />
+                      <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding Source, Mode=OneWay, StringFormat='· {0}'}" />
+                    </StackPanel>
+                    <SelectableTextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                    <SelectableTextBlock Classes="mono muted" FontSize="11" Text="{Binding Raw}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <!-- Console -->
+    <Border Grid.Row="2" Grid.Column="2" Classes="card">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+          <TextBlock Classes="h2" Text="Command" />
+          <Grid ColumnDefinitions="*,8,Auto">
+            <AutoCompleteBox x:Name="CommandBox" FontFamily="{StaticResource MonoFont}" Text="{Binding CustomCommand}" ItemsSource="{Binding History}"
+                             FilterMode="StartsWith" Watermark="e.g. errlog 0   (checksum added for you)" KeyDown="OnCommandKeyDown" />
+            <Button Grid.Column="2" Classes="accent" Command="{Binding SendCommand}" ToolTip.Tip="Send (Enter)">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSend}" /><TextBlock Text="Send" /></StackPanel>
+            </Button>
+          </Grid>
+          <Border Classes="subtle" IsVisible="{Binding CommandResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <SelectableTextBlock Classes="mono" FontSize="12" Text="{Binding CommandResult}" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+        <Border CornerRadius="10" Background="{DynamicResource TerminalBackground}" Padding="4">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="10,6,4,0">
+              <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding ClearTerminalCommand}" ToolTip.Tip="Clear">
+                <PathIcon Data="{StaticResource IconTrash}" Foreground="{DynamicResource TerminalForeground}" Width="13" Height="13" />
+              </Button>
+              <TextBlock Text="RAW TRAFFIC" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TerminalForeground}" Opacity="0.6" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBox x:Name="Terminal" FontFamily="{StaticResource MonoFont}" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                     Text="{Binding TerminalText}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TerminalForeground}">
+              <TextBox.Styles>
+                <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement, TextBox:focus /template/ Border#PART_BorderElement">
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="BorderThickness" Value="0" />
+                </Style>
+                <Style Selector="TextBox:pointerover, TextBox:focus">
+                  <Setter Property="Foreground" Value="{DynamicResource TerminalForeground}" />
+                </Style>
+              </TextBox.Styles>
+            </TextBox>
+          </DockPanel>
+        </Border>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

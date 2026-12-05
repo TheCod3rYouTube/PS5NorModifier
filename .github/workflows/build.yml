@@ -1,0 +1,87 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test PS5NorModifier.sln -c Release
+
+  publish:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - { rid: win-x64,     os: windows-latest }
+          - { rid: win-arm64,   os: windows-latest }
+          - { rid: linux-x64,   os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-latest }
+          - { rid: osx-x64,     os: macos-latest }
+          - { rid: osx-arm64,   os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish
+        shell: bash
+        run: |
+          dotnet publish src/PS5NorModifier.App -c Release -r ${{ matrix.rid }} -o out/PS5NorModifier
+          cp LICENSE out/PS5NorModifier/
+          rm -f out/PS5NorModifier/*.pdb
+      - name: Package (zip, keeps the executable bit)
+        shell: bash
+        run: |
+          cd out
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            7z a ../PS5NorModifier-${{ matrix.rid }}.zip PS5NorModifier
+          else
+            zip -r ../PS5NorModifier-${{ matrix.rid }}.zip PS5NorModifier
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PS5NorModifier-${{ matrix.rid }}
+          path: PS5NorModifier-${{ matrix.rid }}.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: PS5 NOR Modifier ${{ github.ref_name }}
+          files: dist/*.zip
+          body: |
+            One app for Windows, Linux and macOS: NOR editor, new NOR from skeleton (10xx, 11xx, 12xx, Slim, Pro), UART error logs with descriptions, error code lookup and controller tools.
+
+            | System | Download |
+            | --- | --- |
+            | Windows 10/11 (Intel/AMD) | `PS5NorModifier-win-x64.zip` |
+            | Windows on ARM | `PS5NorModifier-win-arm64.zip` |
+            | Linux | `PS5NorModifier-linux-x64.zip` / `PS5NorModifier-linux-arm64.zip` |
+            | macOS (Apple Silicon / Intel) | `PS5NorModifier-osx-arm64.zip` / `PS5NorModifier-osx-x64.zip` |
+
+            No install or .NET needed: unzip and run. On macOS, right-click the app and choose Open the first time. See the README for UART setup on Linux and macOS.
+
+            Always keep a backup of your original NOR and check every new NOR before flashing.

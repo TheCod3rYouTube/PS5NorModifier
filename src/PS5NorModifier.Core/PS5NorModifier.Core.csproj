@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>PS5NorModifier.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- One skeleton per board, bundled into the app. Source dumps live in /testdata. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\testdata\EDM-010 Disc Edition - F10B01XW412984826.bin" LogicalName="skeletons/PS5_10xx.bin" />
+    <EmbeddedResource Include="..\..\testdata\EDM-020 - CFI-1116A Disc Edition 02.12.26 Working (SN G21801W9D1951497).bin" LogicalName="skeletons/PS5_11xx.bin" />
+    <EmbeddedResource Include="..\..\testdata\PlayStation 5 Disc Edition - CFI-1216A - EDM-031 Working 16.05.2025.bin" LogicalName="skeletons/PS5_12xx.bin" />
+    <EmbeddedResource Include="..\..\testdata\PS5 Slim 06.06.2026.bin" LogicalName="skeletons/PS5_Slim_20xx.bin" />
+    <EmbeddedResource Include="..\..\testdata\EDM-050 - CFI-2116 Slim 05.12.26 Working (SN E559016DK1085032).bin" LogicalName="skeletons/PS5_Slim_21xx.bin" />
+    <EmbeddedResource Include="..\..\testdata\PS5 Pro.bin" LogicalName="skeletons/PS5_Pro.bin" />
+  </ItemGroup>
+
+</Project>

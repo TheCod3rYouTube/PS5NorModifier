@@ -1,0 +1,298 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PS5NorModifier.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="PageBackground" Color="#F4F6F9" />
+          <SolidColorBrush x:Key="SidebarBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SidebarBorder" Color="#E6E9EE" />
+          <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorder" Color="#E3E7EC" />
+          <SolidColorBrush x:Key="SubtleBackground" Color="#EEF2F6" />
+          <SolidColorBrush x:Key="MutedText" Color="#667085" />
+          <SolidColorBrush x:Key="NavHover" Color="#F0F3F7" />
+          <SolidColorBrush x:Key="NavSelected" Color="#E6F0FB" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#0070D1" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#E6F0FB" />
+          <SolidColorBrush x:Key="SuccessBrush" Color="#15803D" />
+          <SolidColorBrush x:Key="SuccessSoft" Color="#DCFCE7" />
+          <SolidColorBrush x:Key="WarningBrush" Color="#B45309" />
+          <SolidColorBrush x:Key="WarningSoft" Color="#FEF3C7" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#B91C1C" />
+          <SolidColorBrush x:Key="DangerSoft" Color="#FEE2E2" />
+          <SolidColorBrush x:Key="ChangedSoft" Color="#FFF7E6" />
+          <SolidColorBrush x:Key="TerminalBackground" Color="#0F172A" />
+          <SolidColorBrush x:Key="TerminalForeground" Color="#D7E3F4" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="PageBackground" Color="#0E1014" />
+          <SolidColorBrush x:Key="SidebarBackground" Color="#14171D" />
+          <SolidColorBrush x:Key="SidebarBorder" Color="#232833" />
+          <SolidColorBrush x:Key="CardBackground" Color="#181C23" />
+          <SolidColorBrush x:Key="CardBorder" Color="#262C38" />
+          <SolidColorBrush x:Key="SubtleBackground" Color="#1F242E" />
+          <SolidColorBrush x:Key="MutedText" Color="#98A2B3" />
+          <SolidColorBrush x:Key="NavHover" Color="#1D222B" />
+          <SolidColorBrush x:Key="NavSelected" Color="#13243A" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#4D9FFF" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#13243A" />
+          <SolidColorBrush x:Key="SuccessBrush" Color="#4ADE80" />
+          <SolidColorBrush x:Key="SuccessSoft" Color="#12291C" />
+          <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
+          <SolidColorBrush x:Key="WarningSoft" Color="#2D2410" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#F87171" />
+          <SolidColorBrush x:Key="DangerSoft" Color="#331616" />
+          <SolidColorBrush x:Key="ChangedSoft" Color="#2A2312" />
+          <SolidColorBrush x:Key="TerminalBackground" Color="#090B0F" />
+          <SolidColorBrush x:Key="TerminalForeground" Color="#C9D7EA" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace</FontFamily>
+
+      <!-- Icons (24x24). F0 = even-odd fill so inner shapes are cut out. -->
+      <StreamGeometry x:Key="IconChip">F0 M7,5 H17 A2,2 0 0 1 19,7 V17 A2,2 0 0 1 17,19 H7 A2,2 0 0 1 5,17 V7 A2,2 0 0 1 7,5 Z M9,9 V15 H15 V9 Z M8,1 H10 V5 H8 Z M14,1 H16 V5 H14 Z M8,19 H10 V23 H8 Z M14,19 H16 V23 H14 Z M1,8 H5 V10 H1 Z M1,14 H5 V16 H1 Z M19,8 H23 V10 H19 Z M19,14 H23 V16 H19 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconNewFile">F0 M6,2 H14 L20,8 V20 A2,2 0 0 1 18,22 H6 A2,2 0 0 1 4,20 V4 A2,2 0 0 1 6,2 Z M11,10 V13 H8 V15 H11 V18 H13 V15 H16 V13 H13 V10 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconGamepad">F0 M7,6 H17 C19.8,6 21.5,8 22,11 L22.8,16 C23.2,18.5 21,20 19.3,18.7 L16.5,16 H7.5 L4.7,18.7 C3,20 0.8,18.5 1.2,16 L2,11 C2.5,8 4.2,6 7,6 Z M6,8.5 V10.5 H4 V12 H6 V14 H7.5 V12 H9.5 V10.5 H7.5 V8.5 Z M15.3,10 A1.1,1.1 0 1 1 17.5,10 A1.1,1.1 0 1 1 15.3,10 Z M17.6,12.6 A1.1,1.1 0 1 1 19.8,12.6 A1.1,1.1 0 1 1 17.6,12.6 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconTerminal">F0 M3,4 H21 A1,1 0 0 1 22,5 V19 A1,1 0 0 1 21,20 H3 A1,1 0 0 1 2,19 V5 A1,1 0 0 1 3,4 Z M6,8 L5,9 L8,12 L5,15 L6,16 L10,12 Z M11,15 V17 H18 V15 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSearch">F0 M10,2 A8,8 0 1 0 14.9,16.3 L20.3,21.7 L21.7,20.3 L16.3,14.9 A8,8 0 0 0 10,2 Z M10,4 A6,6 0 1 1 9.99,4 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSliders">M3,6 H21 V8 H3 Z M3,11 H21 V13 H3 Z M3,16 H21 V18 H3 Z M6,4 H10 V10 H6 Z M14,9 H18 V15 H14 Z M8,14 H12 V20 H8 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconInfo">F0 M12,2 A10,10 0 1 0 12.01,2 Z M11,10 V17 H13 V10 Z M11,6.5 V8.5 H13 V6.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSun">F0 M12,7 A5,5 0 1 0 12.01,7 Z M11,1 H13 V4 H11 Z M11,20 H13 V23 H11 Z M1,11 H4 V13 H1 Z M20,11 H23 V13 H20 Z M4.2,5.6 L5.6,4.2 L7.7,6.3 L6.3,7.7 Z M16.3,17.7 L17.7,16.3 L19.8,18.4 L18.4,19.8 Z M4.2,18.4 L6.3,16.3 L7.7,17.7 L5.6,19.8 Z M16.3,6.3 L18.4,4.2 L19.8,5.6 L17.7,7.7 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconMoon">M12.5,2.5 A9.5,9.5 0 1 0 21.5,14.5 A7.5,7.5 0 0 1 12.5,2.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconMonitor">F0 M2,4 H22 V17 H2 Z M4,6 V15 H20 V6 Z M8,19 H16 V21 H8 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconFolder">M2,6 A2,2 0 0 1 4,4 H9 L11,6 H20 A2,2 0 0 1 22,8 V18 A2,2 0 0 1 20,20 H4 A2,2 0 0 1 2,18 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSave">F0 M4,3 H17 L21,7 V20 A1,1 0 0 1 20,21 H4 A1,1 0 0 1 3,20 V4 A1,1 0 0 1 4,3 Z M7,5 V9 H15 V5 Z M12,12.5 A3,3 0 1 0 12.01,12.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconCheck">M9,16.2 L4.8,12 L3.4,13.4 L9,19 L21,7 L19.6,5.6 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconWarning">F0 M12,2 L23,21 H1 Z M11,9 V15 H13 V9 Z M11,17 V19 H13 V17 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconError">F0 M12,2 A10,10 0 1 0 12.01,2 Z M7.8,9.2 L10.6,12 L7.8,14.8 L9.2,16.2 L12,13.4 L14.8,16.2 L16.2,14.8 L13.4,12 L16.2,9.2 L14.8,7.8 L12,10.6 L9.2,7.8 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconUndo">M12.5,8 C9.9,8 7.5,9 5.6,10.6 L2,7 V16 H11 L7.4,12.4 C8.8,11.2 10.6,10.5 12.5,10.5 C16,10.5 19,12.8 20,16 L22.4,15.2 C21,11 17.1,8 12.5,8 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconCopy">F0 M8,2 H20 A2,2 0 0 1 22,4 V16 A2,2 0 0 1 20,18 H8 A2,2 0 0 1 6,16 V4 A2,2 0 0 1 8,2 Z M8,4 V16 H20 V4 Z M2,8 H4 V20 H16 V22 H4 A2,2 0 0 1 2,20 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconPlug">M8,2 H10 V7 H14 V2 H16 V7 H18 V12 A6,6 0 0 1 13,17.9 V22 H11 V17.9 A6,6 0 0 1 6,12 V7 H8 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconDownload">M11,3 H13 V13.2 L16.6,9.6 L18,11 L12,17 L6,11 L7.4,9.6 L11,13.2 Z M4,19 H20 V21 H4 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconRefresh">M17.6,6.4 A8,8 0 1 0 19.7,14 H17.6 A6,6 0 1 1 16.2,7.8 L13,11 H20 V4 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSend">M2,21 L23,12 L2,3 V10 L17,12 L2,14 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconTrash">F0 M9,3 H15 V4 H20 V6 H4 V4 H9 Z M5,7 H19 L18,21 H6 Z M9,9 V19 H11 V9 Z M13,9 V19 H15 V9 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconClose">M6.4,5 L12,10.6 L17.6,5 L19,6.4 L13.4,12 L19,17.6 L17.6,19 L12,13.4 L6.4,19 L5,17.6 L10.6,12 L5,6.4 Z</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#FF0070D1" RegionColor="#FFF4F6F9" ErrorText="#FFB91C1C" />
+        <ColorPaletteResources x:Key="Dark" Accent="#FF2F86F0" RegionColor="#FF0E1014" ErrorText="#FFF87171" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <!-- Typography -->
+    <Style Selector="TextBlock.pageTitle">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.pageSubtitle">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="SelectableTextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+    </Style>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.mono">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+
+    <!-- Cards -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="BoxShadow" Value="0 1 3 0 #12000000" />
+    </Style>
+    <Style Selector="Border.subtle">
+      <Setter Property="Background" Value="{DynamicResource SubtleBackground}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+
+    <!-- Badges -->
+    <Style Selector="Border.badge">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="Background" Value="{DynamicResource SubtleBackground}" />
+    </Style>
+    <Style Selector="Border.badge TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.badge PathIcon">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+    </Style>
+    <Style Selector="Border.badge.success"><Setter Property="Background" Value="{DynamicResource SuccessSoft}" /></Style>
+    <Style Selector="Border.badge.success TextBlock"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></Style>
+    <Style Selector="Border.badge.success PathIcon"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></Style>
+    <Style Selector="Border.badge.danger"><Setter Property="Background" Value="{DynamicResource DangerSoft}" /></Style>
+    <Style Selector="Border.badge.danger TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /></Style>
+    <Style Selector="Border.badge.danger PathIcon"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /></Style>
+    <Style Selector="Border.badge.warning"><Setter Property="Background" Value="{DynamicResource WarningSoft}" /></Style>
+    <Style Selector="Border.badge.warning TextBlock"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+    <Style Selector="Border.badge.warning PathIcon"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+    <Style Selector="Border.badge.accent"><Setter Property="Background" Value="{DynamicResource AccentSoft}" /></Style>
+    <Style Selector="Border.badge.accent TextBlock"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+    <Style Selector="Border.badge.accent PathIcon"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+
+    <!-- Callouts -->
+    <Style Selector="Border.callout">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.callout TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.callout.warning"><Setter Property="Background" Value="{DynamicResource WarningSoft}" /></Style>
+    <Style Selector="Border.callout.warning TextBlock"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+    <Style Selector="Border.callout.warning PathIcon"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+    <Style Selector="Border.callout.danger"><Setter Property="Background" Value="{DynamicResource DangerSoft}" /></Style>
+    <Style Selector="Border.callout.danger TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /></Style>
+    <Style Selector="Border.callout.danger PathIcon"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /></Style>
+    <Style Selector="Border.callout.info"><Setter Property="Background" Value="{DynamicResource AccentSoft}" /></Style>
+
+    <!-- Buttons -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+    <Style Selector="Button PathIcon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="AutoCompleteBox">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <!-- Segmented control: a row of RadioButtons -->
+    <Style Selector="Border.segmented">
+      <Setter Property="Background" Value="{DynamicResource SubtleBackground}" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="RadioButton.segment">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="Transparent" Cursor="Hand">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="RadioButton.segment:pointerover /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource NavHover}" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+      <Setter Property="BoxShadow" Value="0 1 2 0 #22000000" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- Sidebar navigation -->
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavHover}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.nav PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+
+    <!-- Plain list rows -->
+    <Style Selector="ListBox.plain">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </Application.Styles>
+</Application>
