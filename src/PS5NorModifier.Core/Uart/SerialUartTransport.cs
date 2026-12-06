@@ -17,6 +17,9 @@ public sealed class SerialUartTransport : IUartTransport
         _port = new SerialPort(portName, baudRate, Parity.None, 8, StopBits.One)
         {
             RtsEnable = true,
+            // Some adapters (Raspberry Pi Debug Probe, Pico debugprobe and other TinyUSB CDC
+            // devices) only pass received data to the host while DTR is set.
+            DtrEnable = true,
             NewLine = "\n",
             Encoding = Encoding.ASCII,
             ReadTimeout = SerialPort.InfiniteTimeout,
